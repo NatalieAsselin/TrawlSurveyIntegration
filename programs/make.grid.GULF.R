@@ -43,21 +43,11 @@ make.grid.GULF <- function (res =1, xlim = c(280, 720) , ylim = c(5055, 5432), y
   
   x$ns.study.area <- ifelse(x$lfa %in% c("25", "26A") & (x$X  < 584), TRUE, FALSE) ##take out part of LFA 26A at western end - no samples
   
-  ##bring in MI study area, from MCP analysis
-  load(paste0(rdatapath, "MI_StudyArea",  ".rdata"))
-  
- mi.mcp <- st_as_sf(mi.mcp, coords=c("X", "Y")) ##convert the study area to an sf object 
-  
-  mi.mcp <- sf::st_transform(mi.mcp, 4326)
-  
-  x <-  x %>%
-    st_join(mi.mcp)
-  
-  x$mi.study.area <- ifelse(x$id %in% "1", TRUE, FALSE) 
+ 
   
    x <- as.data.frame(x)
 
-   grid <- cbind(grid,x [c("lon","lat", "lfa", "rv.study.area", "ns.study.area", "mi.study.area")])
+   grid <- cbind(grid,x [c("lon","lat", "lfa", "rv.study.area", "ns.study.area")])
    
    grid$depth <- gulf::depth(grid$lon, grid$lat) 
    ##flip the sign of depth so that depth are positive
@@ -85,16 +75,12 @@ make.grid.GULF <- function (res =1, xlim = c(280, 720) , ylim = c(5055, 5432), y
    
     grid$ix[which( (grid$depth >= 5) & (grid$depth <=max.depth) & !is.na(grid$depth) & (grid$ns.study.area))] <- TRUE 
     
-    grid$ix[which( (grid$depth >= 7) & (grid$depth <=max.depth) & !is.na(grid$depth) & (grid$mi.study.area))] <- TRUE 
-    
+   
    } else if (label == "commercial biomass_NS"){
      
      grid$ix[which( (grid$depth >= 5) & (grid$depth <=max.depth) & !is.na(grid$depth) & (grid$ns.study.area))] <- TRUE 
     
-   } else if (label == "commercial biomass_MI"){
-     
-     grid$ix[which( (grid$depth >= 7) & (grid$depth <=max.depth) & !is.na(grid$depth) & (grid$mi.study.area))] <- TRUE 
-  
+
 }
 
    ##scale the depth and temp by mean and sd from integrated dataset

@@ -16,13 +16,14 @@ rdatapath <- paste0(main.fp, "/programs/RData/")
 # ##load  datasets
 load(paste0(data.path, "/NS_Lobster data.rdata"))
 load(paste0(data.path, "/RV_Lobster data.rdata"))
-load(paste0(data.path, "/MI_Lobster data.rdata"))
+
 
 xlim = c(280, 720)
 ylim = c(5055, 5432)
 
 # Define dataset:
-data <- rbind(setNS, setRV, setMI)
+
+data <- rbind(setNS, setRV)
 
 mean.depth <- mean(data$depth)
 sd.depth <- sd(data$depth)

@@ -18,15 +18,15 @@ path <- paste0(main.fp, "/programs/")
 rdatapath <- paste0(main.fp, "/programs/RData/")
 
 ##labels for file names
+
 #label <- "commercial biomass_NS"
-#label <- "commercial biomass_RV"
-label <- "commercial biomass_MI"
+label <- "commercial biomass_RV"
+#label <- "commercial biomass_MI"
 #label <- "commercial biomass_ALL"
 
 #model.lab <- "m15" ##NS
-#model.lab <- "m6" ##RV
-model.lab <- "m7" ##MI 
-#model.lab <- "m13" ##ALL
+model.lab <- "m6" ##RV
+#model.lab <- "m15" ##ALL
 
 ##dimensions for multi-year maps
 
@@ -91,6 +91,11 @@ sim.mod <- simulate(model, nsim=1000, type = "mle-mvn")
 ##check if data and simulated data have roughly equal proportion of 0s
 sum(data$commercial.weight == 0) / length(data$commercial.weight)
 sum(sim.mod == 0 )/ length(sim.mod)
+
+prop_zeros <- colMeans((sim.mod ==0))
+
+median(prop_zeros)
+quantile(prop_zeros, probs = c(0.025, 0.975))
 
 r_mod <- dharma_residuals(sim.mod, model, return_DHARMa = TRUE)
 

@@ -43,14 +43,15 @@ source(paste0(path, "/BIO_functions.r"))
 # ##load  datasets, if not re-running prep files
 load(paste0(data.path, "/NS_Lobster data.rdata"))
 load(paste0(data.path, "/RV_Lobster data.rdata"))
-load(paste0(data.path, "/MI_Lobster data.rdata"))
+#load(paste0(data.path, "/MI_Lobster data.rdata"))
 
 ##load general values from integrated dataset 
 
 load( file = paste0(rdatapath, "sGSL_", "GeneralValues",   ".rdata"))
 
 # Define dataset:
-data <- rbind(setNS, setRV, setMI)
+
+data <- rbind(setNS, setRV)
 
 ##number of folds for cross validation, 90% of data to predict 10%
 
@@ -108,7 +109,7 @@ mesh <- make.barrier.mesh (data=data, xlim = xlim , ylim= ylim)
  dev.off()
 
   ##models you want to run
-models <- paste("m", c(10:16), sep="") 
+models <- paste("m", c(1:16), sep="") 
 
 ##model selection table
 ##set up a blank table

@@ -12,7 +12,7 @@ results.path <- file.path(main.fp, "results/tables")
 path <- paste0(main.fp, "/programs/")
 rdatapath <- paste0(main.fp, "/programs/RData/")
 
-mod.label <- "m13"
+mod.label <- "m15"
 
 
 data <- read.csv (paste0(results.path, "/sGSL_2001_2025_1Kres_ALL_Predictions_", mod.label,"ALL.csv"))
@@ -102,13 +102,13 @@ grid()
 
 x <- nlme::gls(deep ~ year, data = res, correlation = corAR1()) 
 dn <- expand.grid(year = seq(min(res$year), max(res$year),  by = 1))
-top.line  = predict(x, newdata = dn, type="response")
+dn$bottom.line  = predict(x, newdata = dn, type="response")
 xx <- as.data.frame(summary(x)$tTable)
 x.pval <- xx[2,4]
 
 
 y <- nlme::gls(mid ~ year, data = res, correlation = corAR1()) 
-half.line  = predict(y, newdata = dn, type="response")
+dn$half.line  = predict(y, newdata = dn, type="response")
 yy <- as.data.frame(summary(y)$tTable)
 y.pval <- yy[2,4]
 
@@ -118,9 +118,9 @@ zz <- as.data.frame(summary(z)$tTable)
 z.pval <- zz[2,4]
 
 
-bottom.line  = predict(z, newdata = dn, type="response")
+dn$top.line  = predict(z, newdata = dn, type="response")
 pol.col <- grDevices::adjustcolor("grey25", alpha = 0.25)
-polygon(c(res$year,rev(res$year)),c(top.line ,rev(bottom.line)),col = pol.col, border = FALSE) ##showing range
+polygon(c(dn$year,rev(dn$year)),c(dn$bottom.line ,rev(dn$top.line)),col = pol.col, border = FALSE) ##showing range
 
 
 points(res$year, res$`0.05`, pch=pch[1], col = cols[1], bg = cols [1],cex=1) 
@@ -137,16 +137,16 @@ if(x.pval <=0.05){
 abline(x, lwd = 2, col = cols[3] )
 }
 
-axis(2, labels=c(0, 10, 20 , 30, 40, 50 ),at=c(0, -10, -20, -30, -40, -50), las=2)
+axis(2, labels=c(0, 10, 20 , 30, 40, 50 ),at=c(0, -10, -20, -30, -40, -50), las=2, cex.axis=1.5)
 
 
-mtext("Depth (m)", 2, 3, cex = 1.25)
+mtext("Depth (m)", 2, 3.5, cex = 1.5)
 
 box(col = "grey50")
 
 leg_title <- "Quantile" 
 
-legend("bottomright", legend = probs, pch = pch,  pt.bg = cols, col = cols, ncol=1, bty="0", bg="white", box.col="white")
+legend("bottomleft", legend = probs, pch = pch,  pt.bg = cols, col = cols, ncol=1, bty="0", bg="white", box.col="white", cex=1.5, inset=0)
 
 # text(0.05*(xlim[2]-xlim[1])+xlim[1],
 #      0.05 * (ylim[2]-ylim[1]) + ylim [1],
@@ -196,13 +196,13 @@ res.temp$cold <- res.temp$`0.05`
 x <- nlme::gls(cold ~ year, data = res.temp, correlation = corAR1()) 
 
 dn <- expand.grid(year = seq(min(res$year), max(res$year),  by = 1))
-top.line  = predict(x, newdata = dn, type="response")
+dn$bottom.line  = predict(x, newdata = dn, type="response")
 xx <- as.data.frame(summary(x)$tTable)
 x.pval <- xx[2,4]
 
 
 y <-nlme::gls(mid ~ year, data = res.temp, correlation = corAR1()) 
-mid.line  = predict(y, newdata = dn, type="response")
+dn$mid.line  = predict(y, newdata = dn, type="response")
 yy <- as.data.frame(summary(y)$tTable)
 y.pval <- yy[2,4]
 
@@ -210,11 +210,9 @@ y.pval <- yy[2,4]
 z <-nlme::gls(warm ~ year, data = res.temp, correlation = corAR1()) 
 zz <- as.data.frame(summary(z)$tTable)
 z.pval <- zz[2,4]
-
-dn <- expand.grid(year = seq(min(res$year), max(res$year),  by = 1))
-bottom.line  = predict(z, newdata = dn, type="response")
+dn$top.line  = predict(z, newdata = dn, type="response")
 pol.col <- grDevices::adjustcolor("grey25", alpha = 0.25)
-polygon(c(res.temp$year,rev(res.temp$year)),c(top.line ,rev(bottom.line)),col = pol.col, border = FALSE) ##showing range
+polygon(c(dn$year,rev(dn$year)),c(dn$bottom.line ,rev(dn$top.line)),col = pol.col, border = FALSE) ##showing range
 
 points(res.temp$year, res.temp$`0.95`, pch=pch[1], col = cols[1] , bg = cols [1],cex=1) 
 if(z.pval <=0.05){
@@ -235,13 +233,13 @@ if(x.pval <=0.05){
 
 ylab  = expression("Temperature ("*~degree*C*")") 
 
-mtext(ylab, 2, 3, cex = 1.25)
+mtext(ylab, 2, 3.5, cex = 1.5)
 
-axis(2, las=2)
+axis(2, las=2, cex.axis=1.5)
 
 leg_title <- "Quantile" 
 
-legend("bottomright", legend = probs, pch = pch,  pt.bg = cols, col = cols, ncol=1, bty="o", bg="white", box.col="white")
+legend("bottomleft", legend = probs, pch = pch,  pt.bg = cols, col = cols, ncol=1, bty="o", bg="white", box.col="white", cex=1.5, inset=0)
 # 
 # text(0.05*(xlim[2]-xlim[1])+xlim[1],
 #      0.05 * (ylim[2]-ylim[1]) + ylim [1],
@@ -312,9 +310,9 @@ for (i in 1:length(substrates)){
   
 }
 
-axis(2, las=2)
+axis(2, las=2, cex.axis=1.5)
 
-mtext("Proportion", 2, 3, cex = 1.25)
+mtext("Proportion", 2, 3.5, cex = 1.5)
 
 box(col = "grey50")
 
@@ -322,7 +320,7 @@ leg.labels <- c("Mud", "Sand", "Gravel")
 
 leg.col <- grDevices::adjustcolor(cols, alpha = 0.5)
 
-legend("bottomright", legend = leg.labels , pch = 22,  pt.bg = leg.col, col = leg.col, ncol=1,  bty="o", bg="white", box.col="white")
+legend("bottomleft", legend = leg.labels , pch = 22,  pt.bg = leg.col, col = leg.col, ncol=1,  bty="o", bg="white", box.col="white", cex=1.5, inset=0)
 
 # text(0.05*(xlim[2]-xlim[1])+xlim[1],
 #      0.05 * (ylim[2]-ylim[1]) + ylim [1],
@@ -389,18 +387,21 @@ ticks <- axTicks(2)/1000
 axis(2,
      at = axTicks(2),
      labels = ticks,
-     las = 2)
+     las = 2, cex.axis=1.5)
 
-axis(1)
+axis(1, cex.axis=1.5)
 
-mtext(ylab, 2, 3, cex = 1.25)
-mtext("Year", 1, 3, cex = 1.25)
+mtext(ylab, 2, 3.5, cex = 1.5)
+mtext("Year", 1, 3, cex = 1.5)
 
 leg_title<- expression(Kg/km^{2}) 
 
 leg.dens <- format(dens, big.mark = ",", scientific = FALSE)
 
-legend("bottomright", legend = leg.dens, pch = pch,  pt.bg = cols, col = cols, ncol=1, title = leg_title, bty="o", bg="white", box.col="white")
+legend("bottomright", y.intersp = c(0.75, 1, 1,1) ,
+       legend = leg.dens, pch = pch,  pt.bg = cols, col = cols, 
+       ncol=1, title = leg_title, bty="o", bg="white", box.col="white", 
+       cex=1.5, inset=-0.01)
 
 # text(0.05*(xlim[2]-xlim[1])+xlim[1],
 #      0.05 * (ylim[2]-ylim[1]) + ylim [1],

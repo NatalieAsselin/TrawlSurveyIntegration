@@ -19,19 +19,21 @@ rdatapath <- paste0(main.fp, "/programs/RData/")
 
 ##set up a summary table
 columns <- c("survey", "mod.survey", "mod.all" )
-sum.table <- as.data.frame( matrix(data=NA, nrow =4, ncol=length(columns), byrow=TRUE))
+
+sum.table <- as.data.frame( matrix(data=NA, nrow =3, ncol=length(columns), byrow=TRUE))
 colnames(sum.table )<- columns
 
 ##list surveys
-sum.table$survey <- c("RV", "NS", "MI", "sGSLM")
+
+sum.table$survey <- c("RV", "NS",  "sGSLM")
 
 ##define best model for each survey
 sum.table$mod.survey [sum.table$survey =="NS"] <- "m15"
 sum.table$mod.survey [sum.table$survey =="RV"] <- "m6"
-sum.table$mod.survey [sum.table$survey =="MI"] <- "m7"
-sum.table$mod.survey [sum.table$survey == "sGSLM"] <- "m13"
 
-sum.table$mod.all <- "m13"
+sum.table$mod.survey [sum.table$survey == "sGSLM"] <- "m15"
+
+sum.table$mod.all <- "m15"
 
 mod.label<- as.character(sum.table$mod.all[1])
 
@@ -47,9 +49,6 @@ modNS <- m
 load(file = paste0(rdatapath, "sGSL_",  sum.table$mod.survey [sum.table$survey =="RV"], "_", label,  "_RV.rdata")) ##load model
 modRV <- m
 
-##MI
-load(file = paste0(rdatapath, "sGSL_",  sum.table$mod.survey [sum.table$survey =="MI"], "_", label,  "_MI.rdata")) ##load model
-modMI <- m
 
 ##ALL
 load(file = paste0(rdatapath, "sGSL_",  sum.table$mod.all[1], "_", label,  "_ALL.rdata")) ##load model
@@ -63,8 +62,6 @@ dataNS <- data
 load(paste0(rdatapath, "/sGSL_commercial biomass_RV.rdata"))
 dataRV <- data
 
-load(paste0(rdatapath, "/sGSL_commercial biomass_MI.rdata"))
-dataMI <- data
 
 load(paste0(rdatapath, "/sGSL_commercial biomass_ALL.rdata"))
 dataAll <- data
@@ -92,8 +89,8 @@ for (i in 1:length(sum.table$survey)) {
    dataNS 
  } else if(s=="RV")  {
    dataRV 
- } else if(s=="MI")  {
-   dataMI 
+# } else if(s=="MI")  {
+ #  dataMI 
  } else if(s=="sGSLM")  {
    dataAll 
  }
@@ -104,8 +101,8 @@ for (i in 1:length(sum.table$survey)) {
    modNS 
  } else if(s=="RV")  {
    modRV 
- } else if(s=="MI")  {
-   modMI 
+# } else if(s=="MI")  {
+ #  modMI 
  } else if(s=="sGSLM")  {
    modALL 
  }
@@ -153,8 +150,8 @@ if (s=="NS") {
   NS_nd <-   nd
 } else if (s=="RV") {
   RV_nd <-   nd
-} else if (s=="MI") {
-  MI_nd <-   nd
+#} else if (s=="MI") {
+ # MI_nd <-   nd
 } else if (s=="sGSLM") {
   ALL_nd <-   nd
 }
@@ -168,11 +165,14 @@ sum.table <-merge(sum.table, d)
 
 write.csv(sum.table, file = paste0(results.path, "/sGSL_", label, "_MultiSurveyComparisonResults_",mod.label, ".csv"), row.names = FALSE)
 
-save(sum.table, NS_nd, RV_nd, MI_nd, ALL_nd, file = paste0(rdatapath, "sGSL_", label, "_MultiSurveyComparisonResults_",mod.label,  ".rdata"))
+
+#save(sum.table, NS_nd, RV_nd, MI_nd, ALL_nd, file = paste0(rdatapath, "sGSL_", label, "_MultiSurveyComparisonResults_",mod.label,  ".rdata"))
+save(sum.table, NS_nd, RV_nd,  ALL_nd, file = paste0(rdatapath, "sGSL_", label, "_MultiSurveyComparisonResults_",mod.label,  ".rdata"))
 
 ##calculate pbias by year
 
-surveys <- c("SRVS", "NSS", "MIS", "ID")
+#surveys <- c("SRVS", "NSS", "MIS", "ID")
+surveys <- c("SRVS", "NSS",  "ID")
 
 res_year <- NULL
 
@@ -184,8 +184,6 @@ for (i in 1:length(surveys)) {
     NS_nd
   } else if(s=="SRVS")  {
     RV_nd
-  } else if(s=="MIS")  {
-    MI_nd
   } else if(s=="ID")  {
     ALL_nd
   }

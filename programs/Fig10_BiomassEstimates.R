@@ -11,7 +11,7 @@ results.path <- file.path(main.fp, "results/tables")
 path <- paste0(main.fp, "/programs/")
 rdatapath <- paste0(main.fp, "/programs/RData/")
 
-mod.label <- "m13"
+mod.label <- "m15"
 
 
 ##load in individual index files
@@ -25,9 +25,7 @@ colnames(SRVS_index) <- c(vars[1], "est_modSurvey", "lwr_modSurvey",  "upr_modSu
 NS_index <- read.csv (paste0(results.path, "/sGSL_2001_2025_1Kres_NS_Index_", mod.label,"ALL.csv"))
 colnames(NS_index) <- c(vars[1], "est_modSurvey", "lwr_modSurvey",  "upr_modSurvey" ,     "log_est_modSurvey",  "se_modSurvey",
                         vars[7:11])
-MI_index <- read.csv (paste0(results.path, "/sGSL_2001_2025_0.5Kres_MI_Index_", mod.label,"ALL.csv"))
-colnames(MI_index) <- c(vars[1], "est_modSurvey", "lwr_modSurvey",  "upr_modSurvey" ,     "log_est_modSurvey",  "se_modSurvey",
-                        vars[7:11])
+
 
 All_index <- read.csv (paste0(results.path, "/sGSL_2001_2025_1Kres_ALL_Index_", mod.label,"ALL.csv"))
 
@@ -35,20 +33,21 @@ All_index <- read.csv (paste0(results.path, "/sGSL_2001_2025_1Kres_ALL_Index_", 
 
 width <- 8.84 / 2.54 # 8.84 cm for one column figure
 
-height <- 20 /2.54  
+height <- 17 /2.54  
 
 grDevices::pdf(file = paste0(fig.path, "/sGSL_BiomassPredictions_",  mod.label,  ".pdf"),  height = height, width = width, pointsize=7)
 
-m <- kronecker(matrix(c(1:4), ncol = 1, byrow=TRUE), matrix(1, ncol = 5, nrow = 5)) ##larger squares
+
+m <- kronecker(matrix(c(1:3), ncol = 1, byrow=TRUE), matrix(1, ncol = 5, nrow = 5)) 
 
 m <- rbind(0, cbind(0, m, 0), 0)
 layout(m)
-par(mar = c(0.75, 0,0,0 ))
+par(mar = c(1.5, 1.5,0,0 ))
 par(oma = c(0.0, 0.75, 0, 0))
 
 xlim<-  c(2000, 2026)
 
-surveys <- c("SRVS", "NSS", "MIS")
+surveys <- c("SRVS", "NSS")
 
 cols <- c("goldenrod3", "slateblue1" )
 
@@ -60,8 +59,6 @@ for (i in 1:length(surveys)) {
     d <- SRVS_index
     }else if (surveys [i] == "NSS") {
       d <- NS_index
-    }else if (surveys [i] == "MIS") {
-      d <- MI_index
     }
  
   ylim <- c(0, ((max(d$upr_modSurvey, d$upr_modALL) * 1.05)))
@@ -80,11 +77,11 @@ for (i in 1:length(surveys)) {
   polygon(c(d$year,rev(d$year)),c(d$upr_modALL ,rev(d$lwr_modALL )),col = pol.col, border = FALSE) 
   lines(d$year, d$est_modALL, lwd = 2, col=cols[2])
 
-  text(0.05*(xlim[2]-xlim[1])+xlim[1],
+  text(0.02*(xlim[2]-xlim[1])+xlim[1],
        0.90 * (ylim[2]-ylim[1]) + ylim [1],
-       surveys[i], cex = 2.5, pos = 4)
+       surveys[i], cex = 4, pos = 4)
   
-    axis(2, las=1, cex.axis=1.5)
+    axis(2, las=1, cex.axis=2.5)
 
   box(col = "grey50")
   
@@ -111,17 +108,18 @@ lines(e$year, e$est, lwd = 1, col="grey25", lty=2)
 
 
 
-axis(2, las=1, cex.axis=1.5)
+axis(2, las=1, cex.axis=2.5)
 box(col = "grey50")
-axis (1, cex.axis=1.5)
+par(mgp = c(3, 2, 0)) 
+axis (1, cex.axis=2.5)
 
-text(0.05*(xlim[2]-xlim[1])+xlim[1],
+text(0.02*(xlim[2]-xlim[1])+xlim[1],
      0.90 * (ylim[2]-ylim[1]) + ylim [1],
-     "ID", cex = 2.5, pos = 4)
+     "ID", cex = 4, pos = 4)
 
-mtext("Biomass (1000s t)", 2, -3, cex = 1.75, outer=TRUE)
+mtext("Biomass (1000s t)", 2, -3, cex = 2.5, outer=TRUE)
 
-mtext ("Year", 1, -1.2, cex = 1.75, outer=TRUE)
+mtext ("Year", 1, -1.2, cex = 2.5, outer=TRUE)
 
 dev.off()
 

@@ -14,7 +14,7 @@ library(mgcv)
 
 ##labels for file names  
 label <- "commercial biomass"
-mod.label<- "m13"
+mod.label<- "m15"
 
 load( file = paste0(rdatapath, "sGSL_", label, "_MultiSurveyComparisonResults_",mod.label,  ".rdata"))
 load(file = paste0(rdatapath, "sGSL_", label, "_PBIAS_By_Year_",mod.label,  ".rdata"))
@@ -22,17 +22,24 @@ load(file = paste0(rdatapath, "sGSL_", label, "_PBIAS_By_Year_",mod.label,  ".rd
 ##width and height in inches
 width <- 18.2 / 2.54 # 18.2 cm for two column figure 7.165 inches
 
-height <- 21.6 /2.54  # 
+#height <- 21.6 /2.54  # 
 
-grDevices::pdf(file = paste0(fig.path, "/sGSL_ObserverdVsPredicted", mod.label, ".pdf"),  height = height, width = width, pointsize=7)
+height <- 15.5 /2.54  # 
 
-m <- kronecker(matrix(c(1:8), ncol = 2, byrow=TRUE), matrix(1, ncol = 5, nrow = 5)) ##larger squares for the maps
+grDevices::pdf(file = paste0(fig.path, "/sGSL_ObserverdVsPredicted", mod.label, ".pdf"),  
+               height = height, width = width, pointsize=7)
 
-m <- rbind(0, cbind(0, m,  0), 0)
+
+m <- kronecker(matrix(c(1:6), ncol = 2, byrow=TRUE), matrix(1, ncol = 5, nrow = 5)) 
+
+m <- rbind(0, cbind(0,  m,  0), 0)
 layout(m)
-par(mar = c(2.5, 1.5, 0, 0))
+par(mar = c(4, 4, 1, 0))
 
-surveys <- c("SRVS", "NSS", "MIS", "ID")
+
+
+
+surveys <- c("SRVS", "NSS", "ID")
 
 
 for (i in 1:length(surveys)) {
@@ -42,8 +49,6 @@ for (i in 1:length(surveys)) {
     NS_nd
   } else if(s=="SRVS")  {
     RV_nd
-  } else if(s=="MIS")  {
-    MI_nd
   } else if(s=="ID")  {
     ALL_nd
   }
@@ -112,16 +117,17 @@ for (i in 1:length(surveys)) {
         
       }
       
-      if (surveys[i] %in% c("SRVS", "NSS", "MIS")){ ##survey specific model
-        
-        axis(1, las=1, cex.axis=1.5)
+      if (surveys[i] %in% c("SRVS", "NSS")){ ##survey specific model
+        par(mgp = c(3, 2, 0)) 
+        axis(1, las=1, cex.axis=3)
       }
-      axis(2, las=1, cex.axis=1.5)
+      par(mgp = c(3, 1, 0)) 
+      axis(2, las=1, cex.axis=3)
       
       
       text(0.02*(xlim[2]-xlim[1])+xlim[1],
-           0.90 * (ylim[2]-ylim[1]) + ylim [1],
-           s, cex = 2.5, pos = 4)
+           0.85 * (ylim[2]-ylim[1]) + ylim [1],
+           s, cex = 4, pos = 4)
       
       box(col="grey5")
       
@@ -158,8 +164,8 @@ for (i in 1:length(surveys)) {
       lines(results$commercial.weight, results$mean, lwd = 2, lty=1, col= "orange3")
       
       lines(c(0, ylim[2]), c(0, ylim[2]), lty= 2, lwd=2, col="grey25")
-      
-      axis(1, las=1, cex.axis=1.5)
+      par(mgp = c(3, 2, 0)) 
+      axis(1, las=1, cex.axis=3)
       box(col="grey5")
     }
     
@@ -168,7 +174,7 @@ for (i in 1:length(surveys)) {
 }
 
 
-mtext("Predicted catch (kg)", side=2, line=-4.5, cex = 2.5, outer=TRUE)
+mtext("Predicted catch (kg)", side=2, line=-4, cex = 2.5, outer=TRUE)
 mtext("Observed catch (kg)", side = 1, line=-3, cex = 2.5, outer=TRUE)
 
 dev.off()
@@ -176,13 +182,17 @@ dev.off()
 ##Graph of PBIAS by year
 
 
-width <- 18.2 / 2.54 # 18.2 cm for two column figure 7.165 inches
+width <- 9 / 2.54 # 18.2 cm for two column figure 7.165 inches
 
-height <- 18.2 / 2.54  
+height <- 20 / 2.54  
 
-grDevices::pdf(file = paste0(fig.path, "/sGSL_PBIAS_Year_IntegratedvsSingle_lineGraph_FourPanel_", mod.label,  ".pdf"),  height = height, width = width, pointsize=7)
+grDevices::pdf(file = paste0(fig.path, "/sGSL_PBIAS_Year_IntegratedvsSingle_lineGraph_FourPanel_", mod.label,  ".pdf"),  
+               height = height, width = width, pointsize=7)
 
-m <- kronecker(matrix(c(1:4), ncol = 2, byrow=TRUE), matrix(1, ncol = 5, nrow = 5)) ##larger squares for the maps
+
+
+m <- kronecker(matrix(c(1:3), ncol = 1, byrow=TRUE), matrix(1, ncol = 5, nrow = 5)) 
+
 
 m <- rbind(0, cbind(0, m,  0), 0)
 layout(m)
@@ -190,14 +200,14 @@ layout(m)
 par(mar = c(2, 1.5, 0, 0))
 
 
-surveys <- c("SRVS", "NSS", "MIS", "ID")
 
+surveys <- c("SRVS", "NSS", "ID")
 
 xlim <- c(2000, 2026)
 ylim <- c(-40, 40)
 
 
-#cols <- c("blue", "red", "green", "black") 
+ 
 
 cols <- c( "blue3", "black")
 
@@ -211,7 +221,7 @@ for (i in 1:length(surveys)) {
   
   text(0.02*(xlim[2]-xlim[1])+xlim[1],
        0.90 * (ylim[2]-ylim[1]) + ylim [1],
-       s, cex = 3, pos = 4)
+       s, cex = 3.5, pos = 4)
   
   x <- res_year[res_year$survey==s,]
   
@@ -226,7 +236,7 @@ for (i in 1:length(surveys)) {
     yyy <- yy
     
     int <- round(yy[1,1],0)
-    slope <- round(yy[2,1], 3)
+    slope <- round(yy[2,1], 2)
     pval <- round(yy[2,4],3)
     
     symb  <- ifelse (slope > 0, " + ", " - ")
@@ -236,17 +246,17 @@ for (i in 1:length(surveys)) {
     
     pval_label <-bquote(italic(p) == .(format(pval, digits=3, nsmall=3)))
     
-    text(0.02*(xlim[2]-xlim[1])+xlim[1],
+    text(0.01*(xlim[2]-xlim[1])+xlim[1],
+         0.25 * (ylim[2]-ylim[1]) + ylim [1],
+         "Single-survey", cex = 2.8, pos = 4, col=cols[1])
+    
+    text(0.01*(xlim[2]-xlim[1])+xlim[1],
          0.15 * (ylim[2]-ylim[1]) + ylim [1],
-         "Single-survey", cex = 2, pos = 4, col=cols[1])
+         eq_label, cex = 2.3, pos = 4, col=cols[1])
     
-    text(0.02*(xlim[2]-xlim[1])+xlim[1],
-         0.1 * (ylim[2]-ylim[1]) + ylim [1],
-         eq_label, cex = 1.5, pos = 4, col=cols[1])
-    
-    text(0.02*(xlim[2]-xlim[1])+xlim[1],
+    text(0.01*(xlim[2]-xlim[1])+xlim[1],
          0.05 * (ylim[2]-ylim[1]) + ylim [1],
-         pval_label , cex = 1.5, pos = 4,col=cols[1])
+         pval_label , cex = 2.3, pos = 4,col=cols[1])
     
     
     yy <-yy[2,]
@@ -281,7 +291,7 @@ for (i in 1:length(surveys)) {
   yyy <- yy
   
   int <- round(yy[1,1],0)
-  slope <- round(yy[2,1], 3)
+  slope <- round(yy[2,1], 2)
   pval <- round(yy[2,4],3)
   
   symb  <- ifelse (slope > 0, " + ", " - ")
@@ -291,17 +301,17 @@ for (i in 1:length(surveys)) {
   
   pval_label <-bquote(italic(p) == .(format(pval, digits=3, nsmall=3)))
   
-  text(0.40*(xlim[2]-xlim[1])+xlim[1],
+  text(0.51*(xlim[2]-xlim[1])+xlim[1],
+       0.25 * (ylim[2]-ylim[1]) + ylim [1],
+       "ID", cex = 2.8, pos = 4, col=cols[2])
+  
+  text(0.51*(xlim[2]-xlim[1])+xlim[1],
        0.15 * (ylim[2]-ylim[1]) + ylim [1],
-       "ID", cex = 2, pos = 4, col=cols[2])
+       eq_label, cex = 2.3, pos = 4, col=cols[2])
   
-  text(0.40*(xlim[2]-xlim[1])+xlim[1],
-       0.1 * (ylim[2]-ylim[1]) + ylim [1],
-       eq_label, cex = 1.5, pos = 4, col=cols[2])
-  
-  text(0.40*(xlim[2]-xlim[1])+xlim[1],
+  text(0.51*(xlim[2]-xlim[1])+xlim[1],
        0.05 * (ylim[2]-ylim[1]) + ylim [1],
-       pval_label , cex = 1.5, pos = 4, col=cols[2])
+       pval_label , cex = 2.3, pos = 4, col=cols[2])
   
   
   yy <-yy[2,]
@@ -329,11 +339,11 @@ for (i in 1:length(surveys)) {
   box(col="grey5")
   
   
-  if (i %in% c(1,3)){  
-    axis(2, las=1, col="grey5", cex.axis=1.5)
-  }
+
+    axis(2, las=1, col="grey5", cex.axis=2)
+ 
   if (i %in% c(3,4)){ 
-    axis(1, col="grey5", cex.axis=1.5)
+    axis(1, col="grey5", cex.axis=2)
   }
 }
 

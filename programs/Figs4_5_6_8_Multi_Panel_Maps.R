@@ -1,5 +1,6 @@
 ##Script to make multi-panel figures of data and results
 library(sf)
+library(plotrix)
 
 options(scipen = 999) ##this should take out scientific notation 
 
@@ -15,24 +16,26 @@ results.path <- file.path(main.fp, "results/tables")
 path <- paste0(main.fp, "/programs/")
 rdatapath <- paste0(main.fp, "/programs/RData/")
 
-mod.label <- "m11"
+mod.label <- "m15"
 
 
 
 ##set up a summary table
 columns <- c("survey", "mod.survey", "mod.all" )
-sum.table <- as.data.frame( matrix(data=NA, nrow =3, ncol=length(columns), byrow=TRUE))
+
+sum.table <- as.data.frame( matrix(data=NA, nrow =2, ncol=length(columns), byrow=TRUE))
 colnames(sum.table )<- columns
 
 ##list surveys
-sum.table$survey <- c("NS", "RV", "MI")
+
+sum.table$survey <- c("NS", "RV")
 
 ##define best model for each survey
 sum.table$mod.survey [sum.table$survey =="NS"] <- "m15"
 sum.table$mod.survey [sum.table$survey =="RV"] <- "m6"
-sum.table$mod.survey [sum.table$survey =="MI"] <- "m7"
 
-sum.table$mod.all <- "m13"
+
+sum.table$mod.all <- "m15"
 
 mod.label<- as.character(sum.table$mod.all[1])
 
@@ -40,7 +43,6 @@ mod.label<- as.character(sum.table$mod.all[1])
 ##labels for file names #3reset after loading in data files as they include other info. 
 
 ##load general values from integrated dataset 
-##includes knots for basis splines (k3 and k4)- defined for integrated dataset and imported here, SO THAT k3 AND K4 ARE CONSISTENT FOR ALL MODELS. 
 
 load( file = paste0(rdatapath, "sGSL_", "GeneralValues",   ".rdata")) 
 label <- "commercial biomass"
@@ -54,9 +56,6 @@ modNS <- m
 load(file = paste0(rdatapath, "sGSL_",  sum.table$mod.survey [sum.table$survey =="RV"], "_", label,  "_RV.rdata")) ##load model
 modRV <- m
 
-##MI
-load(file = paste0(rdatapath, "sGSL_",  sum.table$mod.survey [sum.table$survey =="MI"], "_", label,  "_MI.rdata")) ##load model
-modMI <- m
 
 ##ALL
 load(file = paste0(rdatapath, "sGSL_",  sum.table$mod.all[1], "_", label,  "_ALL.rdata")) ##load model
@@ -70,21 +69,9 @@ label <- "commercial biomass"
 load(paste0(rdatapath, "/sGSL_commercial biomass_NS.rdata"))
 
 data_NS <- data
-# max.depth_NS <- max.depth
-# min.depth_NS <- min.depth
-
 
 load(paste0(rdatapath, "/sGSL_commercial biomass_RV.rdata"))
 data_RV <- data
-# max.depth_RV <- max.depth
-# min.depth_RV <- min.depth
-
-
-load(paste0(rdatapath, "/sGSL_commercial biomass_MI.rdata"))
-data_MI <- data
-# max.depth_MI <- max.depth
-# min.depth_MI <- min.depth
-
 
 load(paste0(rdatapath, "/sGSL_commercial biomass_ALL.rdata"))
 data_ALL <- data
@@ -106,18 +93,14 @@ NS <- read.csv (paste0(results.path, "/sGSL_2001_2025_1Kres_NS_Predictions_", mo
 NS$survey <- "NS"
 NS$CV_ratio_log <- log(NS$CV_ratio)
 
-MI <- read.csv (paste0(results.path, "/sGSL_2001_2025_0.5Kres_MI_Predictions_", mod.label, "ALL.csv"))
-MI$survey <- "MI"
-MI$CV_ratio_log <- log(MI$CV_ratio)
 
 ALL <- read.csv (paste0(results.path, "/sGSL_2001_2025_1Kres_ALL_Predictions_", mod.label, "ALL.csv"))
 ALL$survey <- "integrated"
 
 
 
-survey <- c("NS", "RV", "MI")
 
-
+survey <- c("NS", "RV")
 
 
 load(file = paste0(data.path, "/mapdata.rdata"))
@@ -133,28 +116,16 @@ for (i in 1:length(survey)) {
     c(2001, 2005, 2010, 2015, 2020, 2025)
   }else if (survey [i] == "RV") {
     c(2001, 2005, 2010, 2015, 2020, 2025)
-  }else if (survey [i] == "MI") {
-    c(2001, 2005, 2010, 2015, 2020, 2022)
+
   }else {
     c(2001, 2005, 2010, 2015, 2020, 2025)
   }
 
-  ##looking at the last few years
-  
-  # yr.fig  <- if (survey [i] == "NS") {
-  #   c(2018:2023)
-  # }else if (survey [i] == "RV") {
-  #   c(2018:2023)
-  # }else if (survey [i] == "MI") {
-  #   c(2017:2022)
-  # }else {
-  #   c(2018:2023)
-  # }
   
   width <- 18.2 /2.54
   
   height <- if (survey [i] == "NS") {
-   9.7/2.54
+   11.2/2.54
   }else if (survey [i] == "RV") {
    11.2/2.54
   }else if (survey [i] == "MI") {
@@ -163,10 +134,11 @@ for (i in 1:length(survey)) {
     11.2/2.54
   }
   
-#png(file = paste0(fig.path, "/sGSL_Multi_Panel_Results_", survey [i], ".png"), res = 500, units = "in", height = height, width = width)
 
 #png(file = paste0(fig.path, "/sGSL_Multi_Panel_Results_", survey [i], "_", min(yr.fig), "_", max(yr.fig), ".png"), res = 500, units = "in", height = height, width = width)
-grDevices::pdf(file = paste0(fig.path, "/sGSL_Multi_Panel_Results_", survey [i], "_", min(yr.fig), "_", max(yr.fig),  ".pdf"),  height = height, width = width, pointsize=7)
+grDevices::pdf(file = paste0(fig.path, "/sGSL_Multi_Panel_Results_", survey [i], "_", min(yr.fig), "_", max(yr.fig),  ".pdf"),  
+               height = height, width = width, pointsize=7,
+               compress=TRUE)
 
 
 m <- kronecker(matrix(c(1:6, 8:13, 15:20, 22:27), ncol = 6, byrow=TRUE), matrix(1, ncol = 5, nrow = 5)) ##larger squares for the maps
@@ -183,16 +155,12 @@ xlim.map <- if (survey[i]=="NS") {
   xlimNS 
 }else if (survey[i]=="RV"){
   xlimRV
-}else if (survey[i]=="MI"){
-  xlimMI
 }
 
 ylim.map <- if (survey[i]=="NS") {
-  ylimNS 
+  c(5055,5230)
 }else if (survey[i]=="RV"){
-  ylimRV
-}else if (survey[i]=="MI"){
-  ylimMI
+ylimRV
 }
 
 ###annual points
@@ -209,7 +177,7 @@ plot(xlim.map, ylim.map, type = "n", xlab = "", ylab = "",
 rect(par("usr")[1],par("usr")[3],par("usr")[2],par("usr")[4],col = "white")
 plot(map_data[1],xlim=xlim.map, ylim=ylim.map, col= "grey75", border="grey40" , main="", add=TRUE)
 
-#points(y$X, y$Y, pch = 19, bg = "black", col = "black", cex = 0.5)
+
 
 scale = 0.02    #play with scale for size of points here
 index <- y$density == 0
@@ -224,15 +192,22 @@ v <- c(0, 500, 2500, 5000, 15000, 30000)  #vector of the number per hectare to i
 
 # Display survey year:  top right    for NS and RV, bottom right for MI
 
+bg <- grDevices::adjustcolor("white", alpha = 0.75)
+  
 
 if (survey[i]=="NS") {
-  text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
-       0.9 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-       yr.fig [j], cex = 1.8, pos = 2)
+  # text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
+  #      0.9 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
+  #      yr.fig [j], cex = 2, pos = 2)
+  
+  plotrix::boxed.labels(0.75*(xlim.map[2]-xlim.map[1])+xlim.map[1],
+                        0.9 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
+                        yr.fig [j], cex = 2, col="black", bg= bg, xpad=1.1, ypad=1.1, border=NA)
+  
 }else if (survey[i]=="RV"){
-  text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
+  plotrix::boxed.labels(0.22*(xlim.map[2]-xlim.map[1])+xlim.map[1],
        0.9 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-       yr.fig [j], cex = 2, pos = 2)
+       yr.fig [j], cex = 2, col="black", bg= bg, xpad=1.1, ypad=1.1, border=NA)
 }else if (survey[i]=="MI"){
   text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
        0.2 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
@@ -246,16 +221,16 @@ nsets <- paste0("n = ", nrow(y))
 
 if (survey[i]=="NS") {
   text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
-       0.82 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-       nsets , cex = 1, pos = 2)
+       0.75 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
+       nsets , cex = 1.5, pos = 2)
 }else if (survey[i]=="RV"){
   text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
-       0.82 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-       nsets , cex =1, pos = 2)
+       0.92 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
+       nsets , cex =1.5, pos = 2)
 }else if (survey[i]=="MI"){
       text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
        0.13 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-       nsets , cex = 1, pos = 2)
+       nsets , cex = 1.5, pos = 2)
 }
 
 
@@ -266,21 +241,21 @@ if (survey[i]=="NS") {
 p <- round((sum(y$commercial.weight > 0) )/ length(y$commercial.weight), 2)
 
 p.occ = bquote(italic(P) == .(format(p, digits = 2)))##make label with italics for probability of occurrence
-#p.occ<-  paste0("P = ", p)
+
 
 
 if (survey[i]=="NS") {
   text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
-       0.75 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-       p.occ , cex = 1, pos = 2)
+       0.65 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
+       p.occ , cex = 1.5, pos = 2)
 }else if (survey[i]=="RV"){
   text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
-       0.75 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-       p.occ , cex =1, pos = 2)
+       0.82 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
+       p.occ , cex =1.5, pos = 2)
 }else if (survey[i]=="MI"){
   text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
        0.06 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-       p.occ , cex = 1, pos = 2)
+       p.occ , cex = 1.5, pos = 2)
 }
 
 
@@ -302,14 +277,10 @@ legend("center",
        bg = "white",     #background color of the legend
        bty="n",
        ncol=1,
-       #text.width = c(0.3, 0.3),
        x.intersp = 1.7,
-      # y.intersp= c(1, 2.1, 2.1, 2.1, 2.1, 2.1) ,
-      y.intersp= c(0.9, 1.9, 1.9, 1.9, 1.9, 1.9) ,
-     # y.intersp= c(0.7, 1.5, 1.5, 1.5, 1.5, 1.5) ,
+        y.intersp= c(0.9, 1.5, 1.5, 1.5, 1.5, 1.5) ,
       title = leg_title,
-      #title = NULL,
-       cex=0.8)
+       cex=1)
 
 
 
@@ -319,21 +290,12 @@ box(col = "grey50")
 
 ##color scheme for survey predictions
 cols <- colorRampPalette(c("blue4", "blue", "mediumturquoise", "yellow", "orange", "red", "firebrick4"))
-#cols <- colorRampPalette(c("lightsteelblue1", "skyblue1", "mediumturquoise", "yellow", "orange", "red", "firebrick4"))
-#cols <- colorRampPalette(c("white", "lightyellow", "yellow", "orange", "darkorange", "red", "firebrick4"))
 
-# cols <- colorRampPalette( c("aliceblue",
-#                             "lightskyblue",
-#                             "lemonchiffon",
-#                             "gold",
-#                             "darkorange",
-#                             "red",
-#                             "firebrick4"))
 
 breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
 
 
-#breaks <- c(0, 10,  50, 100, 500, 1000, 2500, 5000, 10000, 25000, 50000)
+
 x <- if (survey[i]=="NS") {
   NS 
 }else if (survey[i]=="RV"){
@@ -353,8 +315,6 @@ for (j in 1:length(yr.fig)) {
     y$pred_modNS 
   }else if (survey[i]=="RV"){
     y$pred_modRV 
-  }else if (survey[i]=="MI"){
-    y$pred_modMI 
   }
   
   
@@ -387,7 +347,8 @@ plot.new()
 
 leg.breaks <- format(breaks, big.mark = ",", scientific = FALSE)
 legend("center", legend = leg.breaks, pch = 22, pt.bg = cols(length(breaks)), 
-       bty="n", pt.cex = 2, pt.lwd = 0.5, cex = 0.8, title =  leg_title)
+       bty="n", pt.cex = 2, pt.lwd = 0.5, cex = 1, title =  leg_title,
+       y.intersp= c(0.9, 0.9, 0.9, 0.9, 0.9, 0.9) )
 
 box(col = "grey50")
 
@@ -427,7 +388,8 @@ plot.new()
 
 leg.breaks <- format(breaks, big.mark = ",", scientific = FALSE)
 legend("center", legend = leg.breaks, pch = 22, pt.bg = cols(length(breaks)), 
-       bty="n", pt.cex = 2, pt.lwd = 0.5, cex = 0.8, title =  leg_title)
+       bty="n", pt.cex = 2, pt.lwd = 0.5, cex = 1, title =  leg_title,
+       y.intersp= c(0.9, 0.9, 0.9, 0.9, 0.9, 0.9) )
 
 box(col = "grey50")
 ##CV ratio of integrated vs single survey model
@@ -469,22 +431,6 @@ for (j in 1:length(yr.fig)) {
   
   plot(map_data[1],xlim=xlim.map, ylim=ylim.map, col= "grey75", border="grey15" , main="", add=TRUE)
   
-  # ##block out areas of very low density
-  # y$mask <- ifelse(y$pred_modALL > 10, NA, 1 )
-  # 
-  # zz <- y$mask
-  # xgrid <- unique(y$X)
-  # ygrid <- unique(y$Y)
-  # dim(zz) <- c(length(xgrid), length(ygrid))
-  # 
-  # mask.col <- grDevices::adjustcolor("grey90", alpha = 0.50)
-  # 
-  # image(xgrid, ygrid, zz, col = mask.col,
-  #     xaxt = "n", yaxt = "n",
-  #       xlim = xlim.map, ylim = ylim.map, add = TRUE)
-  
-  
-  
   
   plot(map_data[1],xlim=xlim.map, ylim=ylim.map, col= "grey75", border="grey15" , main="", add=TRUE)
   
@@ -500,11 +446,10 @@ for (j in 1:length(yr.fig)) {
 leg_title<- "Log CV ratio"
 plot.new() 
 legend("center", legend =  c(expression(""<="-1"),seq(from = -0.8, to = 0.8, by= 0.2), expression("">="1") ), pch = 22, pt.bg = cols(length(leg.breaks)),
-   bty="n",pt.cex = 2, pt.lwd = 0.5, cex = 0.8, title =  leg_title)
+   bty="n",pt.cex = 2, pt.lwd = 0.5, cex = 1, title =  leg_title,
+   y.intersp= c(0.9, 0.9, 0.9, 0.9, 0.9, 0.9) )
 
 
-#legend("center", legend =  leg.breaks, pch = 22, pt.bg = cols(length(leg.breaks)),
- #      bty="n",pt.cex = 2, pt.lwd = 0.5, cex = 1, title =  leg_title)
 
 box(col = "grey50")
 
@@ -526,7 +471,7 @@ y <- rev(sort(NS$pred_modALL ))[1:100]
 {
  yr.fig  <- c(2001, 2005, 2010, 2015, 2020, 2025)
   
-  #yr.fig  <- c(2018:2023)
+
   
   width <- 18.2/2.54
 
@@ -568,14 +513,13 @@ y <- rev(sort(NS$pred_modALL ))[1:100]
     rect(par("usr")[1],par("usr")[3],par("usr")[2],par("usr")[4],col = "white")
     plot(map_data[1],xlim=xlim.map, ylim=ylim.map, col= "grey75", border="grey40" , main="", add=TRUE)
     
-    #points(y$X, y$Y, pch = 19, bg = "black", col = "black", cex = 0.5)
+
     
     scale = 0.02    #play with scale for size of points here
     index <- y$density == 0
     
     points(y$X [index], y$Y[index], pch = 4, cex = 0.3, lwd = 0.5)  #zero points
-   # points(y$X[!index], y$Y[!index], pch = 1, cex = scale*sqrt(y$density[!index]))  #non-zero points adjusted to scale
-    
+
     col_circles <- grDevices::adjustcolor("black", alpha = 0.50)
     points(y$X[!index], y$Y[!index], pch = 1, cex = scale*sqrt(y$density[!index]), col=col_circles)  #non-zero points adjusted to scale
     
@@ -588,9 +532,11 @@ y <- rev(sort(NS$pred_modALL ))[1:100]
     
     
 
-      text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
+    plotrix::boxed.labels(0.22*(xlim.map[2]-xlim.map[1])+xlim.map[1],
            0.9 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-           yr.fig [j], cex = 2, pos = 2)
+           yr.fig [j], cex = 2,  col="black", bg= bg, xpad=1.1, ypad=1.1, border=NA)
+    
+
 
     
     
@@ -599,20 +545,20 @@ y <- rev(sort(NS$pred_modALL ))[1:100]
     nsets <- paste0("n = ", nrow(y))
 
       text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
-           0.82 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-           nsets , cex =1, pos = 2)
+           0.92 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
+           nsets , cex =1.5, pos = 2)
 
       ##add probability of occurence 
       
       p <- round((sum(y$commercial.weight > 0) )/ length(y$commercial.weight), 2)
       
       p.occ = bquote(italic(P) == .(format(p, digits = 2)))##make label with italics for probability of occurrence
-      #p.occ<-  paste0("P = ", p)
+
       
       
       text(0.98*(xlim.map[2]-xlim.map[1])+xlim.map[1],
-           0.75 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
-           p.occ , cex =1, pos = 2)
+           0.82 * (ylim.map[2]-ylim.map[1]) + ylim.map [1],
+           p.occ , cex =1.5, pos = 2)
       
       
     box(col = "grey50")
@@ -635,13 +581,13 @@ y <- rev(sort(NS$pred_modALL ))[1:100]
          bg = "white",     #background color of the legend
          bty="n",
          ncol=1,
-         #text.width = c(0.3, 0.3),
+ 
          x.intersp = 1.8,
-        # y.intersp= c(1, 2.1, 2.1, 2.1, 2.1, 2.1) ,
-        y.intersp= c(0.9, 1.9, 1.9, 1.9, 1.9, 1.9) ,
-       #  y.intersp= c(0.5, 1.9, 1.9, 1.9, 1.9, 1.9) ,
+
+        y.intersp= c(0.9, 1.5, 1.5, 1.5, 1.5, 1.5) ,
+    
          title = leg_title,
-         cex=0.8)
+         cex=1)
   
   box(col = "grey50")
   
@@ -649,21 +595,13 @@ y <- rev(sort(NS$pred_modALL ))[1:100]
   
   ##color scheme for survey predictions
   cols <- colorRampPalette(c("blue4", "blue", "mediumturquoise", "yellow", "orange", "red", "firebrick4"))
- # cols <- colorRampPalette(c("lightsteelblue1", "skyblue1", "mediumturquoise", "yellow", "orange", "red", "firebrick4"))
-  
-  # cols <- colorRampPalette( c("aliceblue",
-  #                             "lightskyblue",
-  #                             "lemonchiffon",
-  #                             "gold",
-  #                             "darkorange",
-  #                             "red",
-  #                             "firebrick4"))
+
   
   
- # cols <- colorRampPalette(c("white", "lightyellow", "yellow", "orange", "darkorange", "red", "firebrick4"))
+
 breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
   
- # breaks <- c(0, 10,  50, 100, 500, 1000, 2500, 5000, 10000, 25000, 50000)
+
   
   x <- ALL
   
@@ -690,21 +628,7 @@ breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
           
           xaxt = "n", yaxt = "n", breaks = breaks, 
           xlim = xlim.map, ylim = ylim.map, add = TRUE)
-    
-    ##block out areas of very low density
-    # y$mask <- ifelse(y$pred_modALL > 10, NA, 1 )
-    # 
-    # zz <- y$mask
-    # xgrid <- unique(y$X)
-    # ygrid <- unique(y$Y)
-    # dim(zz) <- c(length(xgrid), length(ygrid))
-    # 
-    # mask.col <- grDevices::adjustcolor("grey90", alpha = 0.50)
-    # 
-    # image(xgrid, ygrid, zz, col = mask.col,
-    #       xaxt = "n", yaxt = "n",
-    #       xlim = xlim.map, ylim = ylim.map, add = TRUE)
-    # 
+
   
     
     plot(map_data[1],xlim=xlim.map, ylim=ylim.map, col= "grey75", border="grey15" , main="", add=TRUE)
@@ -718,7 +642,8 @@ breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
   leg_title<- expression(Kg/km^{2}) 
   plot.new() 
   legend("center", legend = leg.breaks, pch = 22, pt.bg = cols(length(breaks)), 
-         bty="n", pt.cex = 2, pt.lwd = 0.5, cex = 0.8, title =  leg_title)
+         bty="n", pt.cex = 2, pt.lwd = 0.5, cex = 1, title =  leg_title,
+         y.intersp= c(0.9, 0.9, 0.9, 0.9, 0.9, 0.9) )
   
   box(col = "grey50")
  
@@ -726,7 +651,7 @@ breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
    ###SE from integrated survey model
   
  breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
-  #breaks <- c(0, 10,  50, 100, 500, 1000, 2500, 5000, 10000, 25000, 50000)
+
   
   for (j in 1:length(yr.fig)) {
     
@@ -749,18 +674,7 @@ breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
           xaxt = "n", yaxt = "n", breaks = breaks, 
           xlim = xlim.map, ylim = ylim.map, add = TRUE)
     
-    # ##block out areas of very low density
-    # y$mask <- ifelse(y$pred_modALL > 10, NA, 1 )
-    # 
-    # zz <- y$mask
-    # xgrid <- unique(y$X)
-    # ygrid <- unique(y$Y)
-    # dim(zz) <- c(length(xgrid), length(ygrid))
-    # 
-    # image(xgrid, ygrid, zz, col = "grey90", 
-    #       xaxt = "n", yaxt = "n", 
-    #       xlim = xlim.map, ylim = ylim.map, add = TRUE)
-    
+   
     plot(map_data[1],xlim=xlim.map, ylim=ylim.map, col= "grey75", border="grey15" , main="", add=TRUE)
     box(col = "grey50")
   }
@@ -772,7 +686,8 @@ breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
   leg_title<- expression(Kg/km^{2}) 
   plot.new() 
   legend("center", legend = leg.breaks, pch = 22, pt.bg = cols(length(breaks)), 
-         bty="n", pt.cex = 2, pt.lwd = 0.5, cex = 0.8, title =  leg_title)
+         bty="n", pt.cex = 2, pt.lwd = 0.5, cex = 1, title =  leg_title,
+         y.intersp= c(0.9, 0.9, 0.9, 0.9, 0.9, 0.9) )
   
   box(col = "grey50")
 
@@ -827,13 +742,13 @@ breaks <- c(0, 10,  50, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000)
   
   leg_title<- "CV"
   plot.new() 
-  #legend("center", legend = breaks, pch = 22, pt.bg = cols(length(breaks)),
-   #      bty="n",pt.cex = 2, pt.lwd = 0.5, cex = 0.8, title =  leg_title)
+
   
   leg.cat <-c( breaks [c(1:(length(breaks))-1)], expression("">="5"))
   
   legend("center", legend = leg.cat, pch = 22, pt.bg = cols(length(breaks)),
-         bty="n",pt.cex = 2, pt.lwd = 0.5, cex = 0.8, title =  leg_title)
+         bty="n",pt.cex = 2, pt.lwd = 0.5, cex = 1, title =  leg_title,
+         y.intersp= c(0.9, 0.9, 0.9, 0.9, 0.9, 0.9) )
   
   
   

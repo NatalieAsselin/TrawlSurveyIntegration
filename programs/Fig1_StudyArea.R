@@ -48,10 +48,11 @@ bathymetry(dem = FALSE, dem.col = c("lightsteelblue1", "skyblue3"),
 ## add LFAs   
    
    p <- fz.sf.polygons[fz.sf.polygons$species.code==2550, ]
-   p <- p[p$region=="gulf" | (p$region =="quebec" & p$label == 22), ]
+  # p <- p[p$region=="gulf" | (p$region =="quebec" & p$label == 22), ]
+   p <- p[p$region=="gulf" , ]
 
 
- plot(p, lwd=1, border="grey30",  col=NA, add=TRUE)
+ plot(p, lwd=2, border="grey30",  col=NA, add=TRUE)
 
   ##plot land on top again to clean up edges
   par(new=T)
@@ -59,14 +60,15 @@ bathymetry(dem = FALSE, dem.col = c("lightsteelblue1", "skyblue3"),
   gulf.map(xlim=xlim, ylim=ylim, land=TRUE, col= "grey75", border="grey40", sea=FALSE,  lwd=0.5, xtick=FALSE, ytick=FALSE,)
   
   
-  cols <- grDevices::adjustcolor(c("orangered2", "darkgreen",  "darkblue"), alpha = 0.40)
+ # cols <- grDevices::adjustcolor(c("orangered2", "darkgreen",  "darkblue"), alpha = 0.40)
+  cols <- grDevices::adjustcolor(c("orangered2", "darkgreen"), alpha = 0.40)
   
   points(glf$lon [glf$survey=="NS"], glf$lat [glf$survey=="NS"],pch = 18, bg = cols[2], col = cols[2], lwd = 0.5, cex = 0.75)
-  points(glf$lon [glf$survey=="MI"], glf$lat [glf$survey=="MI"], pch = 19, bg = cols[3], col = cols[3], lwd = 0.5, cex = 0.75)
+
   points(glf$lon [glf$survey=="RV"], glf$lat [glf$survey=="RV"] ,pch = 17, bg = cols[1], col = cols[1], lwd = 0.5, cex = 0.75)
   
   # Display survey year:  top right    
-    shadowtext(-61, 47.5, "22", cex = 2, pos = 3, col="black", bg= "white")
+
     shadowtext(-61.5, 46.8, "24", cex = 2, pos = 3, col="black", bg= "white")
     shadowtext(-61.3, 46.4, "26B", cex = 2, pos = 3, col="black", bg= "white")
     shadowtext(-63, 45.8, "26A", cex = 2, pos = 3, col="black", bg= "white")
@@ -81,7 +83,7 @@ bathymetry(dem = FALSE, dem.col = c("lightsteelblue1", "skyblue3"),
     
     ## add in province labels 
     
-    text(-63.13, 46.36, "Prince Edward Island", cex =1.5)
+    text(-63.1, 46.36, "Prince Edward Island", cex =1.5)
     text(-65.5, 46.75, "New Brunswick", cex =1.5)
     text(-63.5, 45.55, "Nova Scotia", cex =1.5)
     text(-65.5, 48.5, "Québec", cex =1.5)
@@ -90,18 +92,20 @@ bathymetry(dem = FALSE, dem.col = c("lightsteelblue1", "skyblue3"),
     
     ### add in scale bar
     scale.bar(longitude=-61.8, latitude=45.45, length=100, units="km", convert = TRUE,
-              number = 4, double = TRUE, thickness = 0.05, pos = 1 , margin = 0.25, cex = 0.6)
+              number = 4, double = TRUE, thickness = 0.05, pos = 1 , margin = 0.25, cex = 1)
     
 
-  legend <- c("September Research Vessel survey", "Northumberland Strait survey", "Magdalen Islands survey")
+  legend <- c("September Research Vessel survey (2001-2025)", "Northumberland Strait survey (2001-2025)")
   
-  cols2 <- c("orangered2", "darkgreen",  "darkblue")
+ # cols2 <- c("orangered2", "darkgreen",  "darkblue")
+  cols2 <- c("orangered2", "darkgreen")
   
   legend(x= "topright",
          legend = legend,
          col = cols2,
          bg =c("white"),
          cex = 1.5,
+         pt.cex= 1.5,
          pch=c(17, 18, 19),
          ncol=1)
   
